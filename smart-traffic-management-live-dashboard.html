@@ -1,0 +1,683 @@
+
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Smart Traffic Management Dashboard</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,"Segoe UI",system-ui,sans-serif;font-size:13px;background:#0f172a;color:#e2e8f0}
+/* ── Layout ── */
+.page{width:100%;max-width:1280px;margin:0 auto;padding:18px 20px 30px}
+/* ── Header ── */
+.top-bar{background:linear-gradient(135deg,#1e3a8a 0%,#3b82d4 100%);padding:14px 24px;display:flex;justify-content:space-between;align-items:center;border-radius:10px;margin-bottom:16px}
+.top-bar h1{font-size:20px;font-weight:700;color:#fff;letter-spacing:.3px}
+.top-bar .sub{font-size:11px;color:#93c5fd;margin-top:2px}
+.badge-row{display:flex;gap:8px}
+.badge{background:rgba(255,255,255,.12);color:#fff;font-size:10px;font-weight:600;padding:4px 10px;border-radius:20px;border:1px solid rgba(255,255,255,.18)}
+/* ── KPI Grid ── */
+.kpi-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:16px}
+.kpi{background:#1e293b;border:1px solid #334155;border-radius:8px;padding:12px 14px;position:relative;overflow:hidden}
+.kpi::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.kpi.blue::before{background:#3b82d4}
+.kpi.purple::before{background:#8b5cf6}
+.kpi.red::before{background:#ef4444}
+.kpi.green::before{background:#22c55e}
+.kpi.amber::before{background:#f59e0b}
+.kpi-val{font-size:22px;font-weight:700;color:#f1f5f9;line-height:1.1;margin-top:4px}
+.kpi-label{font-size:11px;color:#94a3b8;margin-top:3px;font-weight:500}
+.kpi-sub{font-size:10px;color:#64748b;margin-top:2px}
+/* ── Section headers ── */
+.section-title{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:#3b82d4;margin:16px 0 8px;padding-left:2px}
+/* ── Chart grid ── */
+.chart-grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:14px}
+.chart-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.chart-grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
+.card{background:#1e293b;border:1px solid #334155;border-radius:8px;padding:14px}
+.card-title{font-size:11px;font-weight:600;color:#cbd5e1;margin-bottom:10px;text-align:center;text-transform:uppercase;letter-spacing:.5px}
+/* ── Tables ── */
+table{width:100%;border-collapse:collapse;font-size:11px}
+th{background:#0f172a;color:#94a3b8;padding:5px 8px;text-align:left;font-weight:600;font-size:10px;text-transform:uppercase;letter-spacing:.4px;border-bottom:1px solid #334155}
+td{padding:5px 8px;border-bottom:1px solid #1e293b;color:#cbd5e1}
+tr:hover td{background:#1e293b}
+.pill{display:inline-block;padding:1px 7px;border-radius:10px;font-size:10px;font-weight:600}
+.pill-h{background:#450a0a;color:#fca5a5}
+.pill-m{background:#451a03;color:#fcd34d}
+.pill-l{background:#052e16;color:#86efac}
+.pill-crit{background:#450a0a;color:#fca5a5}
+.pill-high{background:#451a03;color:#fcd34d}
+.pill-med{background:#052e16;color:#86efac}
+/* ── Heatmap cells ── */
+.hm-h{background:#450a0a;color:#fca5a5;text-align:center;font-weight:700;padding:4px 8px}
+.hm-m{background:#451a03;color:#fcd34d;text-align:center;font-weight:700;padding:4px 8px}
+.hm-l{background:#052e16;color:#86efac;text-align:center;font-weight:700;padding:4px 8px}
+.hm-0{background:#0f172a;color:#475569;text-align:center;padding:4px 8px}
+/* ── Insight boxes ── */
+.insight{background:#1e3a5f;border-left:3px solid #3b82d4;padding:8px 12px;border-radius:0 6px 6px 0;font-size:11px;color:#93c5fd;margin:8px 0}
+.warn{background:#3f1f00;border-left:3px solid #f59e0b;padding:8px 12px;border-radius:0 6px 6px 0;font-size:11px;color:#fcd34d;margin:8px 0}
+.crit{background:#3b0a0a;border-left:3px solid #ef4444;padding:8px 12px;border-radius:0 6px 6px 0;font-size:11px;color:#fca5a5;margin:8px 0}
+/* ── Page divider ── */
+.page-break{background:linear-gradient(135deg,#1e3a8a 0%,#3b82d4 100%);border-radius:10px;padding:12px 24px;margin:28px 0 16px;display:flex;align-items:center;gap:14px}
+.page-break h2{font-size:16px;font-weight:700;color:#fff}
+.page-break .sub{font-size:11px;color:#93c5fd}
+/* ── Progress bars ── */
+.prog-wrap{margin:3px 0}
+.prog-label{display:flex;justify-content:space-between;font-size:10px;color:#94a3b8;margin-bottom:2px}
+.prog-bar{height:8px;background:#0f172a;border-radius:4px;overflow:hidden}
+.prog-fill{height:100%;border-radius:4px}
+/* ── Footer ── */
+footer{text-align:center;font-size:11px;color:#475569;padding:18px 0 8px;border-top:1px solid #1e293b;margin-top:24px}
+</style>
+</head>
+<body>
+<div class="page">
+
+
+
+
+<div class="top-bar">
+  <div>
+    <h1>🚦 Smart Traffic Management System</h1>
+    <div class="sub">End-to-End SQL &amp; Python Analysis · Hyderabad 2025 · Senior Data Analyst</div>
+  </div>
+  <div class="badge-row">
+    <span class="badge">100 Records</span>
+    <span class="badge">10 Locations</span>
+    <span class="badge">13 Sensors</span>
+    <span class="badge">May – Oct 2025</span>
+  </div>
+</div>
+
+
+<div class="section-title">Key Performance Indicators</div>
+<div class="kpi-grid">
+  <div class="kpi blue">
+    <div class="kpi-label">Total Vehicles</div>
+    <div class="kpi-val">22,995</div>
+    <div class="kpi-sub">Sum · 100 observations</div>
+  </div>
+  <div class="kpi purple">
+    <div class="kpi-label">Avg Speed</div>
+    <div class="kpi-val">33.2 <span style="font-size:14px">MPH</span></div>
+    <div class="kpi-sub">Range: 12 – 54 MPH</div>
+  </div>
+  <div class="kpi red">
+    <div class="kpi-label">Ambulance Detections</div>
+    <div class="kpi-val">15</div>
+    <div class="kpi-sub">15% of observations</div>
+  </div>
+  <div class="kpi amber">
+    <div class="kpi-label">Avg Travel Time</div>
+    <div class="kpi-val">39.3 <span style="font-size:14px">min</span></div>
+    <div class="kpi-sub">High cong: 45.3 min</div>
+  </div>
+  <div class="kpi red">
+    <div class="kpi-label">High Congestion</div>
+    <div class="kpi-val">30%</div>
+    <div class="kpi-sub">30 / 100 observations</div>
+  </div>
+  <div class="kpi green">
+    <div class="kpi-label">Low Congestion</div>
+    <div class="kpi-val">44%</div>
+    <div class="kpi-sub">44 / 100 observations</div>
+  </div>
+</div>
+
+
+<div class="kpi-grid">
+  <div class="kpi purple">
+    <div class="kpi-label">Moderate Congestion</div>
+    <div class="kpi-val">26%</div>
+    <div class="kpi-sub">26 / 100 observations</div>
+  </div>
+  <div class="kpi blue">
+    <div class="kpi-label">Total Locations</div>
+    <div class="kpi-val">10</div>
+    <div class="kpi-sub">Major Hyderabad junctions</div>
+  </div>
+  <div class="kpi amber">
+    <div class="kpi-label">Sensor Offline Rate</div>
+    <div class="kpi-val">14%</div>
+    <div class="kpi-sub">SEN-013: 37.5% offline</div>
+  </div>
+  <div class="kpi red">
+    <div class="kpi-label">Accidents</div>
+    <div class="kpi-val">5</div>
+    <div class="kpi-sub">Across 5 locations</div>
+  </div>
+  <div class="kpi purple">
+    <div class="kpi-label">Speed ↔ Travel (r)</div>
+    <div class="kpi-val">−0.374</div>
+    <div class="kpi-sub">p &lt; 0.001 ★ Significant</div>
+  </div>
+  <div class="kpi blue">
+    <div class="kpi-label">Busiest Junction</div>
+    <div class="kpi-val" style="font-size:14px">Koti X</div>
+    <div class="kpi-sub">1,765 total vehicles</div>
+  </div>
+</div>
+
+
+<div class="section-title">Vehicle &amp; Congestion Overview</div>
+<div class="chart-grid-3">
+
+  
+  <div class="card">
+    <div class="card-title">Total Vehicles by Location</div>
+    <svg width="100%" xmlns="http://www.w3.org/2000/svg">
+      
+      <line x1="70" y1="10" x2="70" y2="150" stroke="#334155" stroke-width="1"></line>
+      <line x1="70" y1="150" x2="295" y2="150" stroke="#334155" stroke-width="1"></line>
+      
+      <line x1="70" y1="10" x2="295" y2="10" stroke="#1e293b"></line>
+      <line x1="70" y1="51" x2="295" y2="51" stroke="#1e293b"></line>
+      <line x1="70" y1="92" x2="295" y2="92" stroke="#1e293b"></line>
+      <line x1="70" y1="133" x2="295" y2="133" stroke="#1e293b"></line>
+      <text x="65" y="13" text-anchor="end" font-size="7" fill="#64748b">2000</text>
+      <text x="65" y="54" text-anchor="end" font-size="7" fill="#64748b">1500</text>
+      <text x="65" y="95" text-anchor="end" font-size="7" fill="#64748b">1000</text>
+      <text x="65" y="136" text-anchor="end" font-size="7" fill="#64748b">500</text>
+      
+      
+      <rect x="73" y="26.4" width="20" height="123.6" fill="#3b82d4" rx="2"></rect>
+      
+      <rect x="96" y="30.8" width="20" height="119.2" fill="#3b82d4" rx="2"></rect>
+      
+      <rect x="119" y="40.9" width="20" height="109.1" fill="#60a5fa" rx="2"></rect>
+      
+      <rect x="142" y="42" width="20" height="108" fill="#60a5fa" rx="2"></rect>
+      
+      <rect x="165" y="42.2" width="20" height="107.8" fill="#60a5fa" rx="2"></rect>
+      
+      <rect x="188" y="49" width="20" height="101" fill="#93c5fd" rx="2"></rect>
+      
+      <rect x="211" y="54.9" width="20" height="95.1" fill="#93c5fd" rx="2"></rect>
+      
+      <rect x="234" y="65.6" width="20" height="84.4" fill="#93c5fd" rx="2"></rect>
+      
+      <rect x="257" y="68.9" width="20" height="81.1" fill="#bfdbfe" rx="2"></rect>
+      
+      <rect x="275" y="99.6" width="20" height="50.4" fill="#bfdbfe" rx="2"></rect>
+      
+      <text x="83" y="168" text-anchor="middle" font-size="6" fill="#94a3b8" transform="rotate(-40 83 168)">Koti</text>
+      <text x="106" y="168" text-anchor="middle" font-size="6" fill="#94a3b8" transform="rotate(-40 106 168)">Secund.</text>
+      <text x="129" y="168" text-anchor="middle" font-size="6" fill="#94a3b8" transform="rotate(-40 129 168)">Ameerpet</text>
+      <text x="152" y="168" text-anchor="middle" font-size="6" fill="#94a3b8" transform="rotate(-40 152 168)">Abids</text>
+      <text x="175" y="168" text-anchor="middle" font-size="6" fill="#94a3b8" transform="rotate(-40 175 168)">Lakdi.</text>
+      <text x="198" y="168" text-anchor="middle" font-size="6" fill="#94a3b8" transform="rotate(-40 198 168)">Mehdi.</text>
+      <text x="221" y="168" text-anchor="middle" font-size="6" fill="#94a3b8" transform="rotate(-40 221 168)">Toli.</text>
+      <text x="244" y="168" text-anchor="middle" font-size="6" fill="#94a3b8" transform="rotate(-40 244 168)">Charmi.</text>
+      <text x="267" y="168" text-anchor="middle" font-size="6" fill="#94a3b8" transform="rotate(-40 267 168)">Miyapur</text>
+      <text x="285" y="168" text-anchor="middle" font-size="6" fill="#94a3b8" transform="rotate(-40 285 168)">Bahadup.</text>
+    </svg>
+  </div>
+
+  
+  <div class="card">
+    <div class="card-title">Congestion Distribution</div>
+    <svg width="100%" xmlns="http://www.w3.org/2000/svg">
+      
+      
+      <path d="M100 22 A68 68 0 0 1 162 118.8 L140.8 98.5 A40 40 0 0 0 100 50 Z" fill="#22c55e"></path>
+      
+      <path d="M162 118.8 A68 68 0 0 1 38 118.8 L59.2 98.5 A40 40 0 0 0 140.8 98.5 Z" fill="#ef4444"></path>
+      
+      <path d="M38 118.8 A68 68 0 0 1 100 22 L100 50 A40 40 0 0 0 59.2 98.5 Z" fill="#f59e0b"></path>
+      
+      <text x="100" y="87" text-anchor="middle" font-size="16" font-weight="700" fill="#f1f5f9">100</text>
+      <text x="100" y="100" text-anchor="middle" font-size="9" fill="#94a3b8">obs</text>
+      
+      <rect x="145" y="55" width="10" height="10" fill="#22c55e" rx="2"></rect>
+      <text x="158" y="64" font-size="10" fill="#cbd5e1">Low — 44%</text>
+      <rect x="145" y="73" width="10" height="10" fill="#ef4444" rx="2"></rect>
+      <text x="158" y="82" font-size="10" fill="#cbd5e1">High — 30%</text>
+      <rect x="145" y="91" width="10" height="10" fill="#f59e0b" rx="2"></rect>
+      <text x="158" y="100" font-size="10" fill="#cbd5e1">Moderate — 26%</text>
+      <text x="145" y="125" font-size="9" fill="#64748b">56% under</text>
+      <text x="145" y="137" font-size="9" fill="#64748b">High/Moderate stress</text>
+    </svg>
+  </div>
+
+  
+  <div class="card">
+    <div class="card-title">Monthly Vehicle Trend</div>
+    <svg width="100%" xmlns="http://www.w3.org/2000/svg">
+      <line x1="40" y1="10" x2="40" y2="145" stroke="#334155"></line>
+      <line x1="40" y1="145" x2="285" y2="145" stroke="#334155"></line>
+      <line x1="40" y1="10" x2="285" y2="10" stroke="#1e293b"></line>
+      <line x1="40" y1="52" x2="285" y2="52" stroke="#1e293b"></line>
+      <line x1="40" y1="97" x2="285" y2="97" stroke="#1e293b"></line>
+      <text x="35" y="13" text-anchor="end" font-size="7" fill="#64748b">10K</text>
+      <text x="35" y="55" text-anchor="end" font-size="7" fill="#64748b">5K</text>
+      <text x="35" y="100" text-anchor="end" font-size="7" fill="#64748b">2.5K</text>
+      <text x="35" y="149" text-anchor="end" font-size="7" fill="#64748b">0</text>
+      
+      
+      
+      <polyline points="65,116.6 105,118.1 145,111.4 185,103.5 225,90.2 265,19.9" fill="none" stroke="#3b82d4" stroke-width="2"></polyline>
+      <polygon points="65,116.6 105,118.1 145,111.4 185,103.5 225,90.2 265,19.9 265,145 65,145" fill="#3b82d4" opacity="0.07"></polygon>
+      <circle cx="65" cy="116.6" r="4" fill="#3b82d4"></circle>
+      <circle cx="105" cy="118.1" r="4" fill="#3b82d4"></circle>
+      <circle cx="145" cy="111.4" r="4" fill="#3b82d4"></circle>
+      <circle cx="185" cy="103.5" r="4" fill="#3b82d4"></circle>
+      <circle cx="225" cy="90.2" r="4" fill="#3b82d4"></circle>
+      <circle cx="265" cy="19.9" r="4" fill="#f59e0b"></circle>
+      <text x="65" y="110" text-anchor="middle" font-size="7" fill="#94a3b8">2,101</text>
+      <text x="105" y="112" text-anchor="middle" font-size="7" fill="#94a3b8">1,994</text>
+      <text x="145" y="105" text-anchor="middle" font-size="7" fill="#94a3b8">2,489</text>
+      <text x="185" y="97" text-anchor="middle" font-size="7" fill="#94a3b8">3,072</text>
+      <text x="225" y="84" text-anchor="middle" font-size="7" fill="#94a3b8">4,060</text>
+      <text x="265" y="14" text-anchor="middle" font-size="7" fill="#f59e0b">9,279</text>
+      <text x="65" y="162" text-anchor="middle" font-size="8" fill="#94a3b8">May</text>
+      <text x="105" y="162" text-anchor="middle" font-size="8" fill="#94a3b8">Jun</text>
+      <text x="145" y="162" text-anchor="middle" font-size="8" fill="#94a3b8">Jul</text>
+      <text x="185" y="162" text-anchor="middle" font-size="8" fill="#94a3b8">Aug</text>
+      <text x="225" y="162" text-anchor="middle" font-size="8" fill="#94a3b8">Sep</text>
+      <text x="265" y="162" text-anchor="middle" font-size="8" fill="#f59e0b">Oct</text>
+    </svg>
+  </div>
+</div>
+
+
+<div class="chart-grid-3">
+
+  
+  <div class="card">
+    <div class="card-title">Congestion Heatmap by Location</div>
+    <table>
+      <tr><th>Location</th><th>High</th><th>Mod</th><th>Low</th><th style="width:90px">Distribution</th></tr>
+      <tr><td>Charminar</td><td class="hm-h">5</td><td class="hm-m">1</td><td class="hm-l">4</td>
+          <td><div style="display:flex;height:8px"><div style="background:#ef4444;width:45.5%"></div><div style="background:#f59e0b;width:9.1%"></div><div style="background:#22c55e;width:36.4%"></div></div></td></tr>
+      <tr><td>Miyapur</td><td class="hm-h">3</td><td class="hm-m">3</td><td class="hm-l">3</td>
+          <td><div style="display:flex;height:8px"><div style="background:#ef4444;width:42.9%"></div><div style="background:#f59e0b;width:28.6%"></div><div style="background:#22c55e;width:28.6%"></div></div></td></tr>
+      <tr><td>Tolichowki</td><td class="hm-h">4</td><td class="hm-m">2</td><td class="hm-l">4</td>
+          <td><div style="display:flex;height:8px"><div style="background:#ef4444;width:40%"></div><div style="background:#f59e0b;width:20%"></div><div style="background:#22c55e;width:40%"></div></div></td></tr>
+      <tr><td>Abids Circle</td><td class="hm-h">4</td><td class="hm-m">2</td><td class="hm-l">4</td>
+          <td><div style="display:flex;height:8px"><div style="background:#ef4444;width:36.4%"></div><div style="background:#f59e0b;width:18.2%"></div><div style="background:#22c55e;width:36.4%"></div></div></td></tr>
+      <tr><td>Koti Crossroads</td><td class="hm-h">4</td><td class="hm-0">0</td><td class="hm-l">7</td>
+          <td><div style="display:flex;height:8px"><div style="background:#ef4444;width:36.4%"></div><div style="background:#22c55e;width:63.6%"></div></div></td></tr>
+      <tr><td>Lakdikapul</td><td class="hm-h">4</td><td class="hm-m">3</td><td class="hm-l">4</td>
+          <td><div style="display:flex;height:8px"><div style="background:#ef4444;width:33.3%"></div><div style="background:#f59e0b;width:25%"></div><div style="background:#22c55e;width:33.3%"></div></div></td></tr>
+      <tr><td>Secunderabad</td><td class="hm-h">3</td><td class="hm-m">1</td><td class="hm-l">5</td>
+          <td><div style="display:flex;height:8px"><div style="background:#ef4444;width:33.3%"></div><div style="background:#f59e0b;width:11.1%"></div><div style="background:#22c55e;width:55.6%"></div></div></td></tr>
+      <tr><td>Mehdipatnam</td><td class="hm-h">2</td><td class="hm-m">4</td><td class="hm-l">3</td>
+          <td><div style="display:flex;height:8px"><div style="background:#ef4444;width:22.2%"></div><div style="background:#f59e0b;width:44.4%"></div><div style="background:#22c55e;width:33.3%"></div></div></td></tr>
+      <tr><td>Ameerpet</td><td class="hm-h">1</td><td class="hm-m">3</td><td class="hm-l">5</td>
+          <td><div style="display:flex;height:8px"><div style="background:#ef4444;width:12.5%"></div><div style="background:#f59e0b;width:37.5%"></div><div style="background:#22c55e;width:62.5%"></div></div></td></tr>
+      <tr><td>Bahadurpura</td><td class="hm-0">0</td><td class="hm-m">1</td><td class="hm-l">3</td>
+          <td><div style="display:flex;height:8px"><div style="background:#f59e0b;width:25%"></div><div style="background:#22c55e;width:75%"></div></div></td></tr>
+    </table>
+  </div>
+
+  
+  <div class="card">
+    <div class="card-title">Ambulance Detections by Location</div>
+    <svg width="100%" xmlns="http://www.w3.org/2000/svg">
+      <line x1="70" y1="10" x2="70" y2="145" stroke="#334155"></line>
+      <line x1="70" y1="145" x2="255" y2="145" stroke="#334155"></line>
+      <line x1="70" y1="10" x2="255" y2="10" stroke="#1e293b"></line>
+      <line x1="70" y1="58" x2="255" y2="58" stroke="#1e293b"></line>
+      <line x1="70" y1="101" x2="255" y2="101" stroke="#1e293b"></line>
+      <text x="65" y="13" text-anchor="end" font-size="7" fill="#64748b">3</text>
+      <text x="65" y="61" text-anchor="end" font-size="7" fill="#64748b">2</text>
+      <text x="65" y="104" text-anchor="end" font-size="7" fill="#64748b">1</text>
+      <text x="65" y="149" text-anchor="end" font-size="7" fill="#64748b">0</text>
+      
+      
+      <rect x="73" y="10" width="18" height="135" fill="#ef4444" rx="2"></rect>
+      <text x="82" y="7" text-anchor="middle" font-size="8" fill="#fca5a5" font-weight="700">3</text>
+      
+      <rect x="94" y="55" width="18" height="90" fill="#f87171" rx="2"></rect>
+      <text x="103" y="52" text-anchor="middle" font-size="8" fill="#fca5a5" font-weight="700">2</text>
+      
+      <rect x="115" y="55" width="18" height="90" fill="#f87171" rx="2"></rect>
+      <text x="124" y="52" text-anchor="middle" font-size="8" fill="#fca5a5" font-weight="700">2</text>
+      
+      <rect x="136" y="55" width="18" height="90" fill="#f87171" rx="2"></rect>
+      <text x="145" y="52" text-anchor="middle" font-size="8" fill="#fca5a5" font-weight="700">2</text>
+      
+      <rect x="157" y="55" width="18" height="90" fill="#f87171" rx="2"></rect>
+      <text x="166" y="52" text-anchor="middle" font-size="8" fill="#fca5a5" font-weight="700">2</text>
+      
+      <rect x="178" y="100" width="18" height="45" fill="#fca5a5" rx="2"></rect>
+      <text x="187" y="97" text-anchor="middle" font-size="8" fill="#fca5a5" font-weight="700">1</text>
+      
+      <rect x="199" y="100" width="18" height="45" fill="#fca5a5" rx="2"></rect>
+      <text x="208" y="97" text-anchor="middle" font-size="8" fill="#fca5a5" font-weight="700">1</text>
+      
+      <rect x="220" y="100" width="18" height="45" fill="#fca5a5" rx="2"></rect>
+      <text x="229" y="97" text-anchor="middle" font-size="8" fill="#fca5a5" font-weight="700">1</text>
+      
+      <text x="82" y="163" text-anchor="middle" font-size="6.5" fill="#94a3b8" transform="rotate(-35 82 163)">Lakdikapul</text>
+      <text x="103" y="163" text-anchor="middle" font-size="6.5" fill="#94a3b8" transform="rotate(-35 103 163)">Abids</text>
+      <text x="124" y="163" text-anchor="middle" font-size="6.5" fill="#94a3b8" transform="rotate(-35 124 163)">Ameerpet</text>
+      <text x="145" y="163" text-anchor="middle" font-size="6.5" fill="#94a3b8" transform="rotate(-35 145 163)">Koti</text>
+      <text x="166" y="163" text-anchor="middle" font-size="6.5" fill="#94a3b8" transform="rotate(-35 166 163)">Secund.</text>
+      <text x="187" y="163" text-anchor="middle" font-size="6.5" fill="#94a3b8" transform="rotate(-35 187 163)">Mehdi.</text>
+      <text x="208" y="163" text-anchor="middle" font-size="6.5" fill="#94a3b8" transform="rotate(-35 208 163)">Miyapur</text>
+      <text x="229" y="163" text-anchor="middle" font-size="6.5" fill="#94a3b8" transform="rotate(-35 229 163)">Toli.</text>
+    </svg>
+    <div style="font-size:10px;color:#64748b;text-align:center;margin-top:4px">5 of 15 detections during High congestion — Critical risk</div>
+  </div>
+
+  
+  <div class="card">
+    <div class="card-title">Total Vehicles per Sensor</div>
+    <svg width="100%" xmlns="http://www.w3.org/2000/svg">
+      <line x1="40" y1="10" x2="40" y2="145" stroke="#334155"></line>
+      <line x1="40" y1="145" x2="255" y2="145" stroke="#334155"></line>
+      <line x1="40" y1="10" x2="255" y2="10" stroke="#1e293b"></line>
+      <line x1="40" y1="77" x2="255" y2="77" stroke="#1e293b"></line>
+      <text x="35" y="13" text-anchor="end" font-size="7" fill="#64748b">2200</text>
+      <text x="35" y="80" text-anchor="end" font-size="7" fill="#64748b">1100</text>
+      <text x="35" y="149" text-anchor="end" font-size="7" fill="#64748b">0</text>
+      
+      
+      <rect x="43" y="18" width="14" height="127" fill="#8b5cf6" rx="2"></rect>
+      
+      <rect x="60" y="25.1" width="14" height="119.9" fill="#8b5cf6" rx="2"></rect>
+      
+      <rect x="77" y="34.4" width="14" height="110.6" fill="#a78bfa" rx="2"></rect>
+      
+      <rect x="94" y="42.1" width="14" height="102.9" fill="#a78bfa" rx="2"></rect>
+      
+      <rect x="111" y="38.7" width="14" height="106.3" fill="#a78bfa" rx="2"></rect>
+      
+      <rect x="128" y="39.4" width="14" height="105.6" fill="#c4b5fd" rx="2"></rect>
+      
+      <rect x="145" y="43.4" width="14" height="101.6" fill="#c4b5fd" rx="2"></rect>
+      
+      <rect x="162" y="44.1" width="14" height="100.9" fill="#c4b5fd" rx="2"></rect>
+      
+      <rect x="179" y="48.5" width="14" height="96.5" fill="#ddd6fe" rx="2"></rect>
+      
+      <rect x="196" y="48.7" width="14" height="96.3" fill="#ddd6fe" rx="2"></rect>
+      
+      <rect x="210" y="49.1" width="14" height="95.9" fill="#ef4444" rx="2" opacity="0.8"></rect>
+      
+      <rect x="224" y="50.1" width="14" height="94.9" fill="#ddd6fe" rx="2"></rect>
+      
+      <rect x="238" y="57.1" width="14" height="87.9" fill="#ede9fe" rx="2"></rect>
+      
+      <text x="50" y="163" text-anchor="middle" font-size="6" fill="#94a3b8" transform="rotate(-40 50 163)">SEN-008</text>
+      <text x="67" y="163" text-anchor="middle" font-size="6" fill="#94a3b8" transform="rotate(-40 67 163)">SEN-010</text>
+      <text x="84" y="163" text-anchor="middle" font-size="6" fill="#94a3b8" transform="rotate(-40 84 163)">SEN-002</text>
+      <text x="101" y="163" text-anchor="middle" font-size="6" fill="#94a3b8" transform="rotate(-40 101 163)">SEN-007</text>
+      <text x="118" y="163" text-anchor="middle" font-size="6" fill="#94a3b8" transform="rotate(-40 118 163)">SEN-001</text>
+      <text x="135" y="163" text-anchor="middle" font-size="6" fill="#94a3b8" transform="rotate(-40 135 163)">SEN-012</text>
+      <text x="152" y="163" text-anchor="middle" font-size="6" fill="#94a3b8" transform="rotate(-40 152 163)">SEN-009</text>
+      <text x="169" y="163" text-anchor="middle" font-size="6" fill="#94a3b8" transform="rotate(-40 169 163)">SEN-003</text>
+      <text x="186" y="163" text-anchor="middle" font-size="6" fill="#94a3b8" transform="rotate(-40 186 163)">SEN-005</text>
+      <text x="203" y="163" text-anchor="middle" font-size="6" fill="#94a3b8" transform="rotate(-40 203 163)">SEN-004</text>
+      <text x="217" y="163" text-anchor="middle" font-size="6" fill="#fca5a5" font-weight="700" transform="rotate(-40 217 163)">SEN-013⚠</text>
+      <text x="231" y="163" text-anchor="middle" font-size="6" fill="#94a3b8" transform="rotate(-40 231 163)">SEN-011</text>
+      <text x="245" y="163" text-anchor="middle" font-size="6" fill="#94a3b8" transform="rotate(-40 245 163)">SEN-006</text>
+    </svg>
+    <div style="font-size:10px;color:#fca5a5;text-align:center;margin-top:2px">⚠ SEN-013: 37.5% offline rate</div>
+  </div>
+</div>
+
+
+<div class="chart-grid-3">
+
+  
+  <div class="card">
+    <div class="card-title">Vehicle Count vs Avg Speed (Scatter)</div>
+    <svg width="100%" xmlns="http://www.w3.org/2000/svg">
+      <line x1="35" y1="10" x2="35" y2="145" stroke="#334155"></line>
+      <line x1="35" y1="145" x2="255" y2="145" stroke="#334155"></line>
+      <line x1="35" y1="10" x2="255" y2="10" stroke="#1e293b"></line>
+      <line x1="35" y1="55" x2="255" y2="55" stroke="#1e293b"></line>
+      <line x1="35" y1="100" x2="255" y2="100" stroke="#1e293b"></line>
+      <text x="30" y="13" text-anchor="end" font-size="7" fill="#64748b">60</text>
+      <text x="30" y="58" text-anchor="end" font-size="7" fill="#64748b">35</text>
+      <text x="30" y="103" text-anchor="end" font-size="7" fill="#64748b">15</text>
+      <text x="30" y="149" text-anchor="end" font-size="7" fill="#64748b">0</text>
+      <text x="145" y="162" text-anchor="middle" font-size="7" fill="#64748b">NoOfVehicles →</text>
+      
+      
+      <circle cx="171" cy="112" r="3.5" fill="#ef4444" opacity="0.8"></circle>
+      <circle cx="209" cy="109" r="3.5" fill="#ef4444" opacity="0.8"></circle>
+      <circle cx="171" cy="116" r="3.5" fill="#ef4444" opacity="0.8"></circle>
+      <circle cx="99" cy="109" r="3.5" fill="#ef4444" opacity="0.8"></circle>
+      <circle cx="246" cy="109" r="3.5" fill="#ef4444" opacity="0.8"></circle>
+      <circle cx="156" cy="112" r="3.5" fill="#ef4444" opacity="0.8"></circle>
+      <circle cx="246" cy="116" r="3.5" fill="#ef4444" opacity="0.8"></circle>
+      <circle cx="84" cy="112" r="3.5" fill="#ef4444" opacity="0.8"></circle>
+      <circle cx="84" cy="109" r="3.5" fill="#ef4444" opacity="0.8"></circle>
+      <circle cx="246" cy="105" r="3.5" fill="#ef4444" opacity="0.8"></circle>
+      <circle cx="99" cy="116" r="3.5" fill="#ef4444" opacity="0.8"></circle>
+      
+      <circle cx="156" cy="71" r="3.5" fill="#f59e0b" opacity="0.8"></circle>
+      <circle cx="84" cy="75" r="3.5" fill="#f59e0b" opacity="0.8"></circle>
+      <circle cx="156" cy="78" r="3.5" fill="#f59e0b" opacity="0.8"></circle>
+      <circle cx="209" cy="71" r="3.5" fill="#f59e0b" opacity="0.8"></circle>
+      <circle cx="84" cy="78" r="3.5" fill="#f59e0b" opacity="0.8"></circle>
+      <circle cx="156" cy="82" r="3.5" fill="#f59e0b" opacity="0.8"></circle>
+      <circle cx="209" cy="75" r="3.5" fill="#f59e0b" opacity="0.8"></circle>
+      <circle cx="121" cy="78" r="3.5" fill="#f59e0b" opacity="0.8"></circle>
+      
+      <circle cx="219" cy="38" r="3.5" fill="#22c55e" opacity="0.8"></circle>
+      <circle cx="246" cy="34" r="3.5" fill="#22c55e" opacity="0.8"></circle>
+      <circle cx="197" cy="38" r="3.5" fill="#22c55e" opacity="0.8"></circle>
+      <circle cx="174" cy="34" r="3.5" fill="#22c55e" opacity="0.8"></circle>
+      <circle cx="219" cy="41" r="3.5" fill="#22c55e" opacity="0.8"></circle>
+      <circle cx="246" cy="38" r="3.5" fill="#22c55e" opacity="0.8"></circle>
+      <circle cx="174" cy="38" r="3.5" fill="#22c55e" opacity="0.8"></circle>
+      <circle cx="246" cy="41" r="3.5" fill="#22c55e" opacity="0.8"></circle>
+      <circle cx="197" cy="34" r="3.5" fill="#22c55e" opacity="0.8"></circle>
+      <circle cx="121" cy="38" r="3.5" fill="#22c55e" opacity="0.8"></circle>
+      <circle cx="99" cy="41" r="3.5" fill="#22c55e" opacity="0.8"></circle>
+      
+      <line x1="35" y1="135" x2="255" y2="120" stroke="#3b82d4" stroke-width="1.5" opacity="0.5"></line>
+      
+      <circle cx="40" cy="168" r="3" fill="#ef4444"></circle><text x="46" y="171" font-size="7" fill="#94a3b8">High</text>
+      <circle cx="80" cy="168" r="3" fill="#f59e0b"></circle><text x="86" y="171" font-size="7" fill="#94a3b8">Moderate</text>
+      <circle cx="135" cy="168" r="3" fill="#22c55e"></circle><text x="141" y="171" font-size="7" fill="#94a3b8">Low</text>
+      <text x="185" y="171" font-size="7" fill="#64748b">r=−0.098 (n.s.)</text>
+    </svg>
+  </div>
+
+  
+  <div class="card">
+    <div class="card-title">Avg Speed by Location (MPH)</div>
+    <div style="padding:4px 0">
+      <div class="prog-wrap"><div class="prog-label"><span>Ameerpet</span><span style="color:#22c55e">37.5</span></div><div class="prog-bar"><div class="prog-fill" style="width:62.5%;background:#22c55e"></div></div></div>
+      <div class="prog-wrap"><div class="prog-label"><span>Koti Crossroads</span><span style="color:#22c55e">35.3</span></div><div class="prog-bar"><div class="prog-fill" style="width:58.8%;background:#22c55e"></div></div></div>
+      <div class="prog-wrap"><div class="prog-label"><span>Secunderabad</span><span style="color:#22c55e">35.0</span></div><div class="prog-bar"><div class="prog-fill" style="width:58.3%;background:#22c55e"></div></div></div>
+      <div class="prog-wrap"><div class="prog-label"><span>Charminar</span><span style="color:#f59e0b">34.0</span></div><div class="prog-bar"><div class="prog-fill" style="width:56.7%;background:#f59e0b"></div></div></div>
+      <div class="prog-wrap"><div class="prog-label"><span>Abids Circle</span><span style="color:#f59e0b">33.3</span></div><div class="prog-bar"><div class="prog-fill" style="width:55.5%;background:#f59e0b"></div></div></div>
+      <div class="prog-wrap"><div class="prog-label"><span>Mehdipatnam</span><span style="color:#f59e0b">32.9</span></div><div class="prog-bar"><div class="prog-fill" style="width:54.8%;background:#f59e0b"></div></div></div>
+      <div class="prog-wrap"><div class="prog-label"><span>Tolichowki</span><span style="color:#f59e0b">31.9</span></div><div class="prog-bar"><div class="prog-fill" style="width:53.2%;background:#f59e0b"></div></div></div>
+      <div class="prog-wrap"><div class="prog-label"><span>Lakdikapul</span><span style="color:#ef4444">31.5</span></div><div class="prog-bar"><div class="prog-fill" style="width:52.5%;background:#ef4444"></div></div></div>
+      <div class="prog-wrap"><div class="prog-label"><span>Miyapur X Roads</span><span style="color:#ef4444">29.1</span></div><div class="prog-bar"><div class="prog-fill" style="width:48.5%;background:#ef4444"></div></div></div>
+      <div class="prog-wrap"><div class="prog-label"><span>Bahadurpura</span><span style="color:#ef4444">28.8</span></div><div class="prog-bar"><div class="prog-fill" style="width:48%;background:#ef4444"></div></div></div>
+    </div>
+    <div style="font-size:10px;color:#64748b;margin-top:6px">Network avg: 33.2 MPH · High cong: 15.5 · Low cong: 40.3</div>
+  </div>
+
+  
+  <div class="card">
+    <div class="card-title">2025 — Traffic by Congestion Level</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:6px">
+      <div style="background:#3b0a0a;border:1px solid #ef4444;border-radius:6px;padding:10px;text-align:center">
+        <div style="font-size:9px;font-weight:700;color:#ef4444;text-transform:uppercase;margin-bottom:4px">HIGH</div>
+        <div style="font-size:18px;font-weight:700;color:#f1f5f9">5,838</div>
+        <div style="font-size:9px;color:#94a3b8">vehicles</div>
+        <div style="font-size:14px;font-weight:700;color:#ef4444;margin-top:4px">15.5 MPH</div>
+        <div style="font-size:9px;color:#94a3b8">avg speed</div>
+        <div style="font-size:11px;font-weight:600;color:#f1f5f9;margin-top:3px">45.3 min</div>
+        <div style="font-size:9px;color:#94a3b8">travel time</div>
+      </div>
+      <div style="background:#3f1f00;border:1px solid #f59e0b;border-radius:6px;padding:10px;text-align:center">
+        <div style="font-size:9px;font-weight:700;color:#f59e0b;text-transform:uppercase;margin-bottom:4px">MOD</div>
+        <div style="font-size:18px;font-weight:700;color:#f1f5f9">6,548</div>
+        <div style="font-size:9px;color:#94a3b8">vehicles</div>
+        <div style="font-size:14px;font-weight:700;color:#f59e0b;margin-top:4px">32.8 MPH</div>
+        <div style="font-size:9px;color:#94a3b8">avg speed</div>
+        <div style="font-size:11px;font-weight:600;color:#f1f5f9;margin-top:3px">38.1 min</div>
+        <div style="font-size:9px;color:#94a3b8">travel time</div>
+      </div>
+      <div style="background:#052e16;border:1px solid #22c55e;border-radius:6px;padding:10px;text-align:center">
+        <div style="font-size:9px;font-weight:700;color:#22c55e;text-transform:uppercase;margin-bottom:4px">LOW</div>
+        <div style="font-size:18px;font-weight:700;color:#f1f5f9">10,609</div>
+        <div style="font-size:9px;color:#94a3b8">vehicles</div>
+        <div style="font-size:14px;font-weight:700;color:#22c55e;margin-top:4px">40.3 MPH</div>
+        <div style="font-size:9px;color:#94a3b8">avg speed</div>
+        <div style="font-size:11px;font-weight:600;color:#f1f5f9;margin-top:3px">38.4 min</div>
+        <div style="font-size:9px;color:#94a3b8">travel time</div>
+      </div>
+    </div>
+    <div class="insight" style="margin-top:10px">High congestion has <strong>lowest</strong> vehicle count (194.6 avg) — congestion is speed-driven, not volume-driven.</div>
+  </div>
+</div>
+
+
+
+<div class="page-break">
+  <div>
+    <h2>📊 Page 2 — SQL Results · Analysis · Findings · Recommendations</h2>
+    <div class="sub">24 SQL queries · Python EDA · Statistical analysis · Business intelligence</div>
+  </div>
+  <div class="badge-row">
+    <span class="badge">r = −0.374 ★</span>
+    <span class="badge">Charminar 45.5% High</span>
+    <span class="badge">Lakdikapul Risk Zone</span>
+  </div>
+</div>
+
+
+<div class="chart-grid-2">
+  
+  <div class="card">
+    <div class="card-title">Key SQL Query Results (24 Queries)</div>
+    <table>
+      <tr><th>Query</th><th>Result</th></tr>
+      <tr><td>Q1 — Total vehicles</td><td style="color:#3b82d4;font-weight:700">22,995</td></tr>
+      <tr><td>Q2 — Avg vehicles/obs</td><td>229.95</td></tr>
+      <tr><td>Q3 — Highest location</td><td>Koti Crossroads — <strong>1,765</strong></td></tr>
+      <tr><td>Q4 — Lowest location</td><td>Bahadurpura — <strong>720</strong></td></tr>
+      <tr><td>Q5 — Peak month</td><td>Oct 2025 — 9,279 vehicles</td></tr>
+      <tr><td>Q6 — High congestion</td><td><span class="pill pill-h">30%</span> <span class="pill pill-m">26%</span> <span class="pill pill-l">44%</span></td></tr>
+      <tr><td>Q7 — Most congested</td><td>Charminar (45.5% High)</td></tr>
+      <tr><td>Q9 — Peak hour</td><td>8 PM — 1,699 vehicles</td></tr>
+      <tr><td>Q11 — Ambulance total</td><td style="color:#ef4444;font-weight:700">15 detections</td></tr>
+      <tr><td>Q13 — Top ambulance loc</td><td>Lakdikapul — 3 events</td></tr>
+      <tr><td>Q14 — Amb in High cong</td><td style="color:#ef4444">5 events (33%) ⚠</td></tr>
+      <tr><td>Q15 — Critical location</td><td>Lakdikapul — 2 during High</td></tr>
+      <tr><td>Q18 — Top sensor</td><td>SEN-008 — 2,069 vehicles</td></tr>
+      <tr><td>Q19 — Lowest sensor</td><td>SEN-006 — 1,431 vehicles</td></tr>
+      <tr><td>Q20 — Most offline</td><td>SEN-013 — 3 offline (37.5%)</td></tr>
+      <tr><td>Q21 — Slowest location</td><td>Bahadurpura — 28.8 MPH</td></tr>
+      <tr><td>Q21 — Fastest location</td><td>Ameerpet — 37.5 MPH</td></tr>
+      <tr><td>Q22 — Accidents</td><td>5 total · 5 locations</td></tr>
+      <tr><td>Q24 — High cong speed</td><td>15.5 MPH avg (vs 40.3 Low)</td></tr>
+    </table>
+  </div>
+
+  
+  <div>
+    <div class="card" style="margin-bottom:12px">
+      <div class="card-title">Python Descriptive Statistics</div>
+      <table>
+        <tr><th>Metric</th><th>NoOfVehicles</th><th>AvgSpeedMPH</th><th>TravelTimeMin</th></tr>
+        <tr><td>Mean</td><td>229.95</td><td>33.20</td><td>39.25</td></tr>
+        <tr><td>Std Dev</td><td>119.87</td><td>13.63</td><td>12.90</td></tr>
+        <tr><td>Min</td><td>36</td><td>12</td><td>13.9</td></tr>
+        <tr><td>25th %ile</td><td>95.0</td><td>16.0</td><td>26.3</td></tr>
+        <tr><td>Median</td><td>248.5</td><td>38.0</td><td>38.7</td></tr>
+        <tr><td>75th %ile</td><td>316.5</td><td>47.0</td><td>54.3</td></tr>
+        <tr><td>Max</td><td>420</td><td>54</td><td>66.1</td></tr>
+        <tr><td>Outliers (IQR)</td><td style="color:#22c55e">0</td><td style="color:#22c55e">0</td><td style="color:#22c55e">0</td></tr>
+      </table>
+    </div>
+    <div class="card">
+      <div class="card-title">Pearson Correlation Analysis</div>
+      <table>
+        <tr><th>Pair</th><th>r</th><th>p-value</th><th>Significant?</th></tr>
+        <tr><td>Vehicles ↔ Speed</td><td>−0.0983</td><td>0.3303</td><td style="color:#64748b">No</td></tr>
+        <tr><td>Vehicles ↔ Travel</td><td>0.1156</td><td>0.2521</td><td style="color:#64748b">No</td></tr>
+        <tr><td>Speed ↔ Travel</td><td>−0.3741</td><td>0.0001</td><td style="color:#22c55e;font-weight:700">★ YES</td></tr>
+      </table>
+      <div class="insight" style="margin-top:8px">Speed ↔ Travel Time is the only significant relationship. As speed drops → travel time rises. Vehicle count alone does NOT predict congestion.</div>
+    </div>
+  </div>
+</div>
+
+
+<div class="chart-grid-2">
+  <div class="card">
+    <div class="card-title">Location Summary (Python Computed)</div>
+    <table>
+      <tr><th>Location</th><th>Total Veh</th><th>Avg Speed</th><th>High%</th><th>Ambul.</th><th>Acc.</th></tr>
+      <tr><td>Koti Crossroads</td><td style="color:#3b82d4">1,765</td><td>35.3</td><td><span class="pill pill-m">36.4%</span></td><td>2</td><td>1</td></tr>
+      <tr><td>Secunderabad Rly</td><td>1,703</td><td>35.0</td><td><span class="pill pill-m">33.3%</span></td><td>2</td><td>1</td></tr>
+      <tr><td>Ameerpet Junction</td><td>1,558</td><td style="color:#22c55e">37.5</td><td><span class="pill pill-l">12.5%</span></td><td>2</td><td>1</td></tr>
+      <tr><td>Abids Circle</td><td>1,543</td><td>33.3</td><td><span class="pill pill-m">36.4%</span></td><td>2</td><td>0</td></tr>
+      <tr><td>Lakdikapul Junc.</td><td>1,540</td><td>31.5</td><td><span class="pill pill-m">33.3%</span></td><td style="color:#ef4444;font-weight:700">3</td><td>1</td></tr>
+      <tr><td>Mehdipatnam Junc.</td><td>1,443</td><td>32.9</td><td><span class="pill pill-l">22.2%</span></td><td>1</td><td>0</td></tr>
+      <tr><td>Tolichowki Junc.</td><td>1,358</td><td>31.9</td><td><span class="pill pill-m">40.0%</span></td><td>1</td><td>0</td></tr>
+      <tr><td>Charminar Junc.</td><td>1,206</td><td>34.0</td><td><span class="pill pill-h">45.5%</span></td><td>0</td><td>1</td></tr>
+      <tr><td>Miyapur X Roads</td><td>1,159</td><td style="color:#ef4444">29.1</td><td><span class="pill pill-h">42.9%</span></td><td>1</td><td>1</td></tr>
+      <tr><td>Bahadurpura Junc.</td><td style="color:#64748b">720</td><td style="color:#ef4444">28.8</td><td><span class="pill pill-l">0.0%</span></td><td>0</td><td>0</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Sensor Status &amp; Offline Analysis</div>
+    <table>
+      <tr><th>Sensor</th><th>Total Vehicles</th><th>Offline Readings</th><th>Offline %</th><th>Status</th></tr>
+      <tr><td>SEN-008</td><td style="color:#8b5cf6;font-weight:700">2,069</td><td>0</td><td style="color:#22c55e">0%</td><td>✓ Healthy</td></tr>
+      <tr><td>SEN-010</td><td>1,951</td><td>0</td><td style="color:#22c55e">0%</td><td>✓ Healthy</td></tr>
+      <tr><td>SEN-002</td><td>1,801</td><td>2</td><td style="color:#f59e0b">25%</td><td>⚠ Monitor</td></tr>
+      <tr><td>SEN-003</td><td>1,644</td><td>2</td><td style="color:#f59e0b">25%</td><td>⚠ Monitor</td></tr>
+      <tr><td>SEN-004</td><td>1,568</td><td>2</td><td style="color:#f59e0b">25%</td><td>⚠ Monitor</td></tr>
+      <tr><td>SEN-013</td><td>1,562</td><td style="color:#ef4444;font-weight:700">3</td><td style="color:#ef4444;font-weight:700">37.5%</td><td style="color:#ef4444">🔴 Critical</td></tr>
+      <tr><td>SEN-001</td><td>1,730</td><td>1</td><td>14.3%</td><td>OK</td></tr>
+      <tr><td>SEN-006</td><td style="color:#64748b">1,431</td><td>1</td><td>14.3%</td><td>OK</td></tr>
+      <tr><td>SEN-011</td><td>1,545</td><td>1</td><td>12.5%</td><td>OK</td></tr>
+      <tr><td>SEN-005/007/009/012</td><td>—</td><td>1 each</td><td>12.5%</td><td>OK</td></tr>
+    </table>
+    <div class="warn" style="margin-top:8px">SEN-013 offline 37.5% — immediate inspection required. Total offline events: 14 (14% of all readings).</div>
+  </div>
+</div>
+
+
+<div class="chart-grid-2">
+  
+  <div class="card">
+    <div class="card-title">Major Findings</div>
+    <div class="insight"><strong>F1 — Congestion is Speed-Defined, Not Volume-Defined</strong><br />High congestion avg = 194.6 vehicles at 15.5 MPH. Low congestion avg = 241.1 vehicles at 40.3 MPH. More vehicles ≠ more congestion.</div>
+    <div class="crit"><strong>F2 — Charminar Junction: 45.5% High Congestion Rate</strong><br />5 of 11 observations are High. Worst in the network. Priority intervention target.</div>
+    <div class="crit"><strong>F3 — Lakdikapul: Highest Ambulance Risk Zone</strong><br />3 total detections. 2 during High congestion. Direct patient-safety risk.</div>
+    <div class="warn"><strong>F4 — SEN-013: 37.5% Offline Rate</strong><br />Highest sensor failure rate. 14 total offline events across 9 sensors.</div>
+    <div class="insight"><strong>F5 — Peak Hours: 4–8 PM &amp; 10–11 PM</strong><br />4 PM highest per-obs density: 312.3 vehicles avg. 8 PM highest total: 1,699.</div>
+    <div class="insight"><strong>F6 — Speed ↔ Travel Time: r = −0.374 (p &lt; 0.001)</strong><br />Only statistically significant correlation. Vehicle count does not predict congestion.</div>
+    <div class="insight"><strong>F7 — Bahadurpura: Undermonitored (4 observations)</strong><br />Zero High congestion events. Possible blind spot — not genuine zero risk.</div>
+  </div>
+
+  
+  <div class="card">
+    <div class="card-title">Business Recommendations</div>
+    <table>
+      <tr><th>#</th><th>Action</th><th>Target</th><th>Priority</th></tr>
+      <tr><td>R1</td><td>Adaptive Signal Control</td><td>Charminar Junction</td><td><span class="pill pill-crit">Critical</span></td></tr>
+      <tr><td>R2</td><td>Emergency Vehicle Preemption</td><td>Lakdikapul Junction</td><td><span class="pill pill-crit">Critical</span></td></tr>
+      <tr><td>R3</td><td>Immediate Sensor Maintenance</td><td>SEN-013</td><td><span class="pill pill-crit">Critical</span></td></tr>
+      <tr><td>R4</td><td>Schedule Sensor Inspection</td><td>SEN-002, 003, 004</td><td><span class="pill pill-high">High</span></td></tr>
+      <tr><td>R5</td><td>Signal Cycle Optimization</td><td>Miyapur &amp; Tolichowki</td><td><span class="pill pill-high">High</span></td></tr>
+      <tr><td>R6</td><td>Peak-Hour Signal Cycles</td><td>All — 4–8 PM</td><td><span class="pill pill-high">High</span></td></tr>
+      <tr><td>R7</td><td>Speed Alert Threshold &lt;20 MPH</td><td>Operations Centre</td><td><span class="pill pill-high">High</span></td></tr>
+      <tr><td>R8</td><td>Green Ambulance Corridor</td><td>Lakdikapul–Abids–Ameerpet</td><td><span class="pill pill-high">High</span></td></tr>
+      <tr><td>R9</td><td>Increase Sensor Coverage</td><td>Bahadurpura Junction</td><td><span class="pill pill-med">Medium</span></td></tr>
+      <tr><td>R10</td><td>Expand to 12-Month Dataset</td><td>Data Team</td><td><span class="pill pill-med">Medium</span></td></tr>
+    </table>
+    <div class="insight" style="margin-top:10px"><strong>Core Insight:</strong> Congestion is a speed problem, not a capacity problem. Adaptive signal management will deliver greater ROI than infrastructure expansion.</div>
+  </div>
+</div>
+
+<footer>
+  Smart Traffic Management System · SQL &amp; Python Analysis · 100 Records · 10 Hyderabad Junctions · 2025  |  Made with IBM Bob
+</footer>
+</div>
+</body>
+</html>
